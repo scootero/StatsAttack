@@ -212,3 +212,7 @@ struct CoreBars: View {
         .animation(.easeOut(duration: 0.35), value: usages)
     }
 }
+
+#Preview("Dropdown (demo data)") {
+    PopoverView(store: StatsStore(demo: true))
+}

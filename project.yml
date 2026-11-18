@@ -58,6 +58,12 @@ settings:
     # OPTIONAL: turn on once the code is clean. Blip runs with both = YES.
     # SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
     # SWIFT_STRICT_CONCURRENCY: complete
+  configs:
+    # Debug builds run on this Mac without an Apple team: sign "to run locally".
+    # Release builds (TestFlight, DMG) still need DEVELOPMENT_TEAM set above.
+    Debug:
+      CODE_SIGN_STYLE: Manual
+      CODE_SIGN_IDENTITY: "-"
 
 # -----------------------------------------------------------------------------
 # Swift packages (SPM). Add dependencies here, not through Xcode's UI.
