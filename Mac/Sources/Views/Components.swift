@@ -96,6 +96,8 @@ struct SectionCard<Detail: View>: View {
     var percent: Double?
     var history: [Double]
     var historyMax: Double? = 100
+    /// Shift the bar to orange/red when the value is high (right for CPU, memory, disk).
+    var colorsHighValues = true
     var isExpanded: Bool
     var onToggle: () -> Void
     @ViewBuilder var detail: () -> Detail
@@ -119,7 +121,8 @@ struct SectionCard<Detail: View>: View {
                             .rotationEffect(.degrees(isExpanded ? 90 : 0))
                     }
                     if let percent {
-                        UsageBar(percent: percent, color: Palette.load(percent, base: color))
+                        UsageBar(percent: percent,
+                                 color: colorsHighValues ? Palette.load(percent, base: color) : color)
                     }
                     if history.count > 1 {
                         Sparkline(values: history, color: color, fixedMax: historyMax)

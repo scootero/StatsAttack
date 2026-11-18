@@ -34,11 +34,16 @@ struct MenuBarLabel: View {
     var body: some View {
         let text = Self.text(for: store.snapshot, cpu: showCPU, memory: showMemory,
                              network: showNetwork, disk: showDisk)
-        if text.isEmpty {
-            Image(systemName: "gauge.with.dots.needle.67percent")
-        } else {
-            Text(text).monospacedDigit()
+        Group {
+            if text.isEmpty {
+                Image(systemName: "gauge.with.dots.needle.67percent")
+            } else {
+                Text(text).monospacedDigit()
+            }
         }
+        #if DEBUG
+        .onAppear { SnapshotExporter.runIfRequested(liveStore: store) }
+        #endif
     }
 
     /// Kept static + pure so it can be unit-tested.

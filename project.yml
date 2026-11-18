@@ -112,6 +112,9 @@ targets:
         # Debug so the unit-test bundle can load into the app (same choice as Blip).
         Debug:
           ENABLE_HARDENED_RUNTIME: NO
+          # Debug only: no App Sandbox, so the snapshot exporter (Mac/Sources/
+          # SnapshotExporter.swift) can write PNGs into this repo. Release keeps the sandbox.
+          CODE_SIGN_ENTITLEMENTS: Mac/Resources/App.debug.entitlements
 
   StatsAttackMacTests:
     type: bundle.unit-test
@@ -138,3 +141,8 @@ schemes:
     test:
       gatherCoverageData: true
       targets: [StatsAttackMacTests]
+    run:
+      environmentVariables:
+        # Debug runs from Xcode render the dropdown to PNGs here (see
+        # Mac/Sources/SnapshotExporter.swift). Delete this line to turn it off.
+        STATSATTACK_SNAPSHOT_DIR: "$(SRCROOT)/store/screenshots/dev"

@@ -9,8 +9,16 @@ import SwiftUI
 struct PopoverView: View {
     @ObservedObject var store: StatsStore
     // HOOK: `-route cpu` opens with the CPU card expanded (screenshots).
-    @State private var expanded: AppRoute? = LaunchOptions.route == .overview ? nil : LaunchOptions.route
-    @State private var showingSettings = false
+    @State private var expanded: AppRoute?
+    @State private var showingSettings: Bool
+
+    init(store: StatsStore,
+         initiallyExpanded: AppRoute? = LaunchOptions.route,
+         showingSettings: Bool = false) {
+        _store = ObservedObject(wrappedValue: store)
+        _expanded = State(initialValue: initiallyExpanded == .overview ? nil : initiallyExpanded)
+        _showingSettings = State(initialValue: showingSettings)
+    }
 
     private var s: StatsSnapshot { store.snapshot }
 
@@ -36,6 +44,12 @@ struct PopoverView: View {
         .frame(width: 340)
     }
 
+    static func machineLine(_ info: SystemInfo) -> String {
+        let chipShort = info.chipName.replacingOccurrences(of: "Apple ", with: "")
+        if !chipShort.isEmpty, info.modelName.contains(chipShort) { return info.modelName }
+        return [info.modelName, info.chipName].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
     private func toggle(_ route: AppRoute) {
         withAnimation(.easeInOut(duration: 0.2)) {
             expanded = expanded == route ? nil : route
@@ -56,8 +70,11 @@ struct PopoverView: View {
                             .background(Capsule().fill(Color.orange.opacity(0.25)))
                     }
                 }
-                Text([s.system.modelName, s.system.chipName].filter { !$0.isEmpty }.joined(separator: " · "))
+                // The full model name ("MacBook Air (13-inch, M5, 2026)") already names the
+                // chip, so only add the chip name when the model name doesn't include it.
+                Text(Self.machineLine(s.system))
                     .font(.system(size: 11)).foregroundStyle(.secondary)
+                    .lineLimit(1).truncationMode(.tail)
                 Text("\(s.system.osVersion) · up \(Fmt.uptime(s.system.uptime))")
                     .font(.system(size: 11)).foregroundStyle(.secondary)
             }
@@ -174,10 +191,11 @@ struct PopoverView: View {
     private var batteryCard: some View {
         let b = s.battery
         let status = b.isCharging ? "Charging" : (b.onACPower ? "Plugged in" : "On battery")
-        return SectionCard(title: "Battery", systemImage: b.isCharging ? "battery.100.bolt" : "battery.75",
-                           color: Palette.battery,
+        let low = !b.isCharging && b.level <= 20
+        return SectionCard(title: "Battery", systemImage: b.isCharging ? "battery.100.bolt" : (low ? "battery.25" : "battery.75"),
+                           color: low ? .red : Palette.battery,
                            headline: "\(Fmt.percent(b.level)) · \(status)",
-                           percent: b.level, history: [],
+                           percent: b.level, history: [], colorsHighValues: false,
                            isExpanded: expanded == .battery, onToggle: { toggle(.battery) }) {
             if let minutes = b.minutesRemaining {
                 StatLine(label: b.isCharging ? "Until full" : "Time remaining", value: Fmt.minutes(minutes))

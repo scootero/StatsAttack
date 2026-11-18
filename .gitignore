@@ -43,3 +43,6 @@ Shared/Sources/Secrets.generated.swift
 # --- macOS / editors --------------------------------------------------------------
 .DS_Store
 *.swp
+
+# Debug snapshot output (Mac/Sources/SnapshotExporter.swift)
+store/screenshots/dev/

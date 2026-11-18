@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  App.debug.entitlements — Debug builds only (see project.yml).
+  No App Sandbox, so Debug runs can write snapshot PNGs into the repo.
+  Release builds use App.entitlements, which keeps the sandbox on.
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.network.client</key>
+	<true/>
+</dict>
+</plist>
